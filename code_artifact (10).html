@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Листівка — З Новим роком!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0a0d14;
+      --bg-card: rgba(20, 25, 38, 0.78);
+      --gold: #f3c969;
+      --gold-soft: rgba(243, 201, 105, 0.28);
+      --text-main: #f7f4ec;
+      --text-muted: #b9b4a6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d263b 0%, #0d111b 52%, #07090f 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-festive {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Snow canvas fixed behind content */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Garland lights */
+    .garland {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+      position: relative;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .garland::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(243,201,105,0.35), rgba(255,255,255,0.08));
+    }
+
+    .bulb {
+      width: 10px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 2px;
+      position: relative;
+      animation: twinkle 2.2s ease-in-out infinite alternate;
+      transition: background-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 6px;
+      height: 4px;
+      border-radius: 2px;
+      background: #2b303a;
+    }
+
+    .bulb:nth-child(2n) { animation-delay: -0.6s; }
+    .bulb:nth-child(3n) { animation-delay: -1.2s; }
+    .bulb:nth-child(4n) { animation-delay: -1.8s; }
+
+    /* Garland themes */
+    body[data-garland="gold"] .bulb:nth-child(odd) {
+      background: #ffd166;
+      box-shadow: 0 4px 16px #ffd166;
+    }
+    body[data-garland="gold"] .bulb:nth-child(even) {
+      background: #f4a261;
+      box-shadow: 0 4px 16px #f4a261;
+    }
+
+    body[data-garland="redgreen"] .bulb:nth-child(odd) {
+      background: #ef476f;
+      box-shadow: 0 4px 16px #ef476f;
+    }
+    body[data-garland="redgreen"] .bulb:nth-child(even) {
+      background: #06d6a0;
+      box-shadow: 0 4px 16px #06d6a0;
+    }
+
+    body[data-garland="frost"] .bulb:nth-child(odd) {
+      background: #72efdd;
+      box-shadow: 0 4px 16px #72efdd;
+    }
+    body[data-garland="frost"] .bulb:nth-child(even) {
+      background: #64dfdf;
+      box-shadow: 0 4px 16px #64dfdf;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92) rotate(-4deg); }
+      100% { opacity: 1; transform: scale(1.08) rotate(4deg); }
+    }
+
+    /* Glass panels */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(243, 201, 105, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Cover Envelope Animation */
+    #coverScreen {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #coverScreen.opening {
+      opacity: 0;
+      transform: scale(1.08) translateY(-28px);
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cover-open .envelope-flap {
+      transform: rotateX(175deg);
+    }
+
+    /* Card reveal */
+    #cardContent {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+    }
+
+    #cardContent.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Capsule envelope hover */
+    .capsule-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .capsule-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(243, 201, 105, 0.65);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0e16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(243, 201, 105, 0.3);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body data-garland="gold" class="selection:bg-amber-400/30 selection:text-amber-100">
+  <!-- Falling snow canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Garland -->
+  <header class="sticky top-0 z-30 bg-[#0a0d14]/70 backdrop-blur-md border-b border-amber-200/10">
+    <div id="garland" class="garland" aria-hidden="true"></div>
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-100/90">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+        <span class="font-serif-festive text-lg font-semibold tracking-wide text-amber-200">Листівка</span>
+        <span class="hidden sm:inline text-slate-400">•</span>
+        <span class="hidden sm:inline text-slate-300">Зимовий випуск</span>
+      </div>
+
+      <!-- Garland color switcher & Audio controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/10" role="group" aria-label="Колір гірлянди">
+          <button type="button" data-garland-btn="gold" title="Тепле золото" class="px-2.5 py-1 rounded-full text-xs bg-amber-400/25 text-amber-200 hover:bg-amber-400/40 transition">Золото</button>
+          <button type="button" data-garland-btn="redgreen" title="Класичний червоно-зелений" class="px-2.5 py-1 rounded-full text-xs text-slate-300 hover:bg-white/10 transition">Класика</button>
+          <button type="button" data-garland-btn="frost" title="Морозний синій" class="px-2.5 py-1 rounded-full text-xs text-slate-300 hover:bg-white/10 transition">Мороз</button>
+        </div>
+
+        <button id="audioToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/30 transition">
+          <span id="audioIcon">♪</span>
+          <span id="audioLabel">Музика: увімк</span>
+        </button>
+
+        <label class="hidden sm:flex items-center gap-1.5 text-xs text-slate-300 bg-white/5 px-2.5 py-1.5 rounded-full border border-white/10">
+          <span>Гучність</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.35" class="w-16 accent-amber-300 cursor-pointer" />
+        </label>
+
+        <button id="snowBoostBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-sky-400/15 hover:bg-sky-400/25 text-sky-200 border border-sky-300/25 transition">
+          ❄ Снігопад
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- COVER / ENVELOPE SCREEN -->
+  <section id="coverScreen" class="fixed inset-0 z-40 flex items-center justify-center px-4 py-10 bg-[#080b12]/95 backdrop-blur-lg">
+    <div class="relative w-full max-w-lg text-center">
+      <!-- Decorative glow -->
+      <div class="absolute -inset-6 rounded-3xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-sky-500/15 blur-2xl pointer-events-none"></div>
+
+      <div id="envelopeBox" class="relative glass-card rounded-3xl p-8 sm:p-12 overflow-hidden border-amber-300/35">
+        <!-- Decorative top flap line -->
+        <div class="envelope-flap absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-amber-300/15 to-transparent border-b border-amber-200/20 pointer-events-none"></div>
+
+        <p class="text-xs uppercase tracking-[0.28em] text-amber-300/90 mb-3">Новорічна пошта</p>
+        <h1 class="font-serif-festive text-5xl sm:text-7xl font-bold text-amber-100 tracking-tight mb-4 drop-shadow">
+          Листівка
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed mb-8">
+          Усередині — тепле світло гірлянди, відлік до півночі, спогади, капсула часу та новорічна мелодія.
+        </p>
+
+        <button id="openCardBtn" type="button" class="group relative inline-flex items-center justify-center gap-3 px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 text-slate-950 font-semibold text-base sm:text-lg shadow-[0_10px_35px_rgba(243,201,105,0.45)] hover:shadow-[0_14px_45px_rgba(243,201,105,0.65)] hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer">
+          <span>Відкрити</span>
+          <span class="transition-transform group-hover:translate-x-1">✦</span>
+        </button>
+
+        <p id="audioHint" class="mt-5 text-xs text-slate-400">
+          Натисніть «Відкрити», щоб розгорнути листівку та увімкнути музику.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN REVEALED CARD CONTENT -->
+  <main id="cardContent" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-10">
+    <!-- Toast / Message box (no alert()) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm glass-card rounded-2xl px-4 py-3 text-sm text-amber-100 border-amber-300/40 shadow-2xl"></div>
+
+    <!-- Hero & Countdown -->
+    <section class="glass-card rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+      <p class="text-xs uppercase tracking-[0.25em] text-amber-300/90 mb-2">З Новим роком моя дівчинка</p>
+      <h2 class="font-serif-festive text-4xl sm:text-6xl font-bold text-amber-100 mb-3">
+        Хай цей рік буде світлим і справжнім
+      </h2>
+      <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed mb-7">
+        Клікніть по снігу або кнопці «Снігопад», щоб підняти заметіль, перемикайте музику та гортайте спогади.
+      </p>
+    </section>
+
+    <!-- "Зелена книга" centered minimal card + Random memory/compliment generator -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center text-center border-emerald-300/25 relative overflow-hidden gap-5">
+        <div class="absolute inset-x-0 top-0 h-2 bg-[repeating-linear-gradient(90deg,rgba(243,201,105,0.45)_0_10px,transparent_10px_18px)] opacity-60"></div>
+
+        <h3 class="font-serif-festive text-3xl sm:text-4xl font-bold text-amber-100 pt-2">Зелена книга</h3>
+
+        <div class="px-4 py-2 rounded-full text-sm font-medium bg-amber-400/15 text-amber-200 border border-amber-300/30">
+          1:09:36–1:10:23
+        </div>
+
+        <a
+          href="https://uakino.best/filmy/genre_comedy/8875-zelena-kniga.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-300 via-teal-300 to-amber-300 text-slate-950 font-semibold text-sm shadow-lg hover:brightness-105 active:scale-[0.98] transition"
+        >
+          <span>Відкрити фільм</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </article>
+
+      <article class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <span class="text-xs uppercase tracking-[0.22em] text-amber-300/80">Чому саме ти</span>
+          <h3 class="font-serif-festive text-3xl font-bold text-amber-100 mt-1 mb-4">Картка спогаду та тепла</h3>
+          <div id="memoryBox" class="rounded-2xl bg-white/5 border border-amber-200/15 p-5 min-h-[120px] flex items-center">
+            <p id="memoryText" class="text-base sm:text-lg text-amber-50 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button id="nextMemoryBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-300/35 text-sm font-medium transition cursor-pointer">
+            Інший спогад
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Капсула часу (12 місяців) -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amber-300/80">12 конвертів</p>
+          <h3 class="font-serif-festive text-3xl sm:text-4xl font-bold text-amber-100">Капсула часу на рік</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400">Відкрийте будь-який місяць, щоб прочитати побажання або обіцянку.</p>
+      </div>
+
+      <div id="capsuleGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      <div id="capsuleDetail" class="mt-5 hidden rounded-2xl bg-amber-400/10 border border-amber-300/30 p-5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h4 id="capsuleMonthTitle" class="font-serif-festive text-2xl font-bold text-amber-200"></h4>
+          <button id="closeCapsuleBtn" type="button" class="text-xs text-slate-300 hover:text-white px-2 py-1 rounded-lg bg-white/5">Закрити</button>
+        </div>
+        <p id="capsuleWishText" class="text-sm sm:text-base text-amber-50 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Shared Winter Checklist & Secret Midnight Letter -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <p class="text-xs uppercase tracking-[0.22em] text-amber-300/80">Разом</p>
+            <h3 class="font-serif-festive text-3xl font-bold text-amber-100">Зимовий чекліст</h3>
+          </div>
+          <span id="checklistProgress" class="text-xs px-3 py-1 rounded-full bg-white/10 text-amber-200">0 / 6</span>
+        </div>
+        <ul id="checklistItems" class="space-y-2.5"></ul>
+      </article>
+
+      <article class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-amber-300/80">Секретний фінал</p>
+          <h3 class="font-serif-festive text-3xl font-bold text-amber-100 mt-1 mb-3">Лист для коханої</h3>
+          <p class="text-sm text-slate-300 mb-5">
+            Маленький конверт для опівнічного настрою — відкривається за кнопкою в будь-який момент.
+          </p>
+          <button id="secretLetterBtn" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 font-semibold text-sm hover:brightness-105 transition cursor-pointer">
+            Відкрити лист для коханої
+          </button>
+        </div>
+
+        <div id="secretLetterPanel" class="hidden mt-6 rounded-2xl bg-[#0d1220]/90 border border-amber-300/35 p-5 space-y-3">
+          <p class="font-serif-festive italic text-xl text-amber-200">З Новим роком, кохана!</p>
+          <p class="text-sm text-slate-200 leading-relaxed">
+            Нехай у новому році буде ще більше теплих вечорів, сміху й моментів, які хочеться зберігати в пам’яті. Ця сторінка — наш маленький зимовий спогад. Дякую, що весь рік була поруч, що робила мене щасливішим.
+          </p>
+          <p class="text-center font-bold text-lg text-amber-200 pt-1">Люблю!!!</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Toast helper (no alert) ----------
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastBox) return;
+        toastBox.textContent = msg;
+        toastBox.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 3200);
+      }
+
+      // ---------- Garland generation & color switcher ----------
+      const garlandEl = document.getElementById('garland');
+      if (garlandEl) {
+        const bulbCount = 26;
+        for (let i = 0; i < bulbCount; i++) {
+          const bulb = document.createElement('span');
+          bulb.className = 'bulb';
+          garlandEl.appendChild(bulb);
+        }
+      }
+
+      document.querySelectorAll('[data-garland-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-garland-btn');
+          document.body.setAttribute('data-garland', mode);
+          document.querySelectorAll('[data-garland-btn]').forEach((b) => {
+            b.classList.remove('bg-amber-400/25', 'text-amber-200');
+            b.classList.add('text-slate-300');
+          });
+          btn.classList.add('bg-amber-400/25', 'text-amber-200');
+          btn.classList.remove('text-slate-300');
+        });
+      });
+
+      // ---------- Web Audio API Synthesized Jingle Bells Loop ----------
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioLabel = document.getElementById('audioLabel');
+      const audioIcon = document.getElementById('audioIcon');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const audioHint = document.getElementById('audioHint');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let isPlaying = false;
+      let seqTimer = null;
+      let stepIndex = 0;
+
+      // Frequencies (Hz) for Jingle Bells motif
+      const NOTE_FREQ = {
+        E5: 659.25, G5: 783.99, A5: 880.00, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, F5: 698.46, REST: 0
+      };
+
+      const MELODY = [
+        ['E5', 0.35], ['E5', 0.35], ['E5', 0.7],
+        ['E5', 0.35], ['E5', 0.35], ['E5', 0.7],
+        ['E5', 0.35], ['G5', 0.35], ['C6', 0.42], ['D6', 0.25], ['E5', 0.9],
+        ['F5', 0.35], ['F5', 0.35], ['F5', 0.45], ['F5', 0.25],
+        ['F5', 0.35], ['E5', 0.35], ['E5', 0.35], ['E5', 0.35],
+        ['E5', 0.35], ['D5' in NOTE_FREQ ? 'D5' : 'D6', 0.35], ['D6', 0.35], ['C6', 0.35], ['B5', 0.7]
+      ];
+
+      function initAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = volumeSlider ? parseFloat(volumeSlider.value) : 0.35;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          return audioCtx.resume().then(() => true).catch(() => false);
+        }
+        return true;
+      }
+
+      function playBellNote(freq, duration) {
+        if (!audioCtx || !masterGain || !isPlaying || freq <= 0) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.16, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.25);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + duration + 0.3);
+        overtone.stop(now + duration + 0.3);
+      }
+
+      function scheduleMelody() {
+        clearTimeout(seqTimer);
+        if (!isPlaying) return;
+        const [noteKey, dur] = MELODY[stepIndex % MELODY.length];
+        playBellNote(NOTE_FREQ[noteKey] || 0, dur);
+        stepIndex++;
+        seqTimer = setTimeout(scheduleMelody, dur * 1000);
+      }
+
+      async function startMusic() {
+        try {
+          const ok = await initAudio();
+          if (!ok) {
+            showToast('Браузер заблокував звук — натисніть кнопку музики ще раз.');
+            return;
+          }
+          isPlaying = true;
+          audioLabel.textContent = 'Музика: грає';
+          audioIcon.textContent = '♫';
+          scheduleMelody();
+        } catch (err) {
+          if (audioHint) audioHint.textContent = 'Не вдалося запустити звук автоматично.';
+          showToast('Звук заблоковано браузером.');
+        }
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(seqTimer);
+        audioLabel.textContent = 'Музика: пауза';
+        audioIcon.textContent = '♪';
+      }
+
+      audioToggleBtn?.addEventListener('click', () => {
+        if (isPlaying) stopMusic();
+        else startMusic();
+      });
+
+      volumeSlider?.addEventListener('input', () => {
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(parseFloat(volumeSlider.value), audioCtx.currentTime, 0.03);
+        }
+      });
+
+      // ---------- Cover / Open Card Animation ----------
+      const coverScreen = document.getElementById('coverScreen');
+      const envelopeBox = document.getElementById('envelopeBox');
+      const openCardBtn = document.getElementById('openCardBtn');
+      const cardContent = document.getElementById('cardContent');
+
+      openCardBtn?.addEventListener('click', async () => {
+        envelopeBox?.classList.add('cover-open');
+        await startMusic();
+        setTimeout(() => {
+          coverScreen?.classList.add('opening');
+          cardContent?.classList.add('revealed');
+          setTimeout(() => {
+            if (coverScreen) coverScreen.style.display = 'none';
+          }, 900);
+        }, 320);
+      });
+
+      // ---------- Falling Snow Canvas + Boost ----------
+      const snowCanvas = document.getElementById('snowCanvas');
+      const snowCtx = snowCanvas?.getContext('2d');
+      let flakes = [];
+      let snowBoost = 1;
+
+      function resizeSnow() {
+        if (!snowCanvas) return;
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function createFlakes() {
+        const count = Math.min(140, Math.floor((window.innerWidth * window.innerHeight) / 11000));
+        flakes = Array.from({ length: Math.max(45, count) }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 1 + Math.random() * 3.1,
+          vy: 0.7 + Math.random() * 1.6,
+          vx: -0.4 + Math.random() * 0.8,
+          alpha: 0.35 + Math.random() * 0.65
+        }));
+      }
+
+      function drawSnow() {
+        if (!snowCtx || !snowCanvas) return;
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          snowCtx.fill();
+
+          f.y += f.vy * snowBoost;
+          f.x += f.vx * snowBoost + Math.sin(f.y * 0.015) * 0.35;
+
+          if (f.y > snowCanvas.height + 10) {
+            f.y = -10;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 10) f.x = -10;
+          if (f.x < -10) f.x = snowCanvas.width + 10;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        createFlakes();
+      });
+
+      document.getElementById('snowBoostBtn')?.addEventListener('click', () => {
+        snowBoost = 3.4;
+        showToast('Снігопад посилено!');
+        setTimeout(() => { snowBoost = 1; }, 4500);
+      });
+
+      resizeSnow();
+      createFlakes();
+      drawSnow();
+
+      // ---------- Memories / Compliments Generator ----------
+      const memories = [
+        'За те, як навіть у найпохмуріший день ти знаходиш привід усміхнутися.',
+        'За довгі розмови, коли час ніби зупиняється.',
+        'За щиру турботу, яку видно в дрібницях — у чашці чаю чи повідомленні.',
+        'За сміливість мріяти й підтримувати.',
+        'За те, що поруч із тобою завжди відчувається справжнє тепло.'
+      ];
+      const memoryText = document.getElementById('memoryText');
+      let lastMemoryIdx = -1;
+
+      function showRandomMemory() {
+        let idx = Math.floor(Math.random() * memories.length);
+        if (idx === lastMemoryIdx) idx = (idx + 1) % memories.length;
+        lastMemoryIdx = idx;
+        if (memoryText) memoryText.textContent = memories[idx];
+      }
+      showRandomMemory();
+      document.getElementById('nextMemoryBtn')?.addEventListener('click', showRandomMemory);
+
+      // ---------- Капсула часу (12 місяців) ----------
+      const months = [
+        ['Січень', 'Почати рік з тихого вечора, гарячого чаю та списку сміливих ідей.'],
+        ['Лютий', 'Знайти ще один улюблений фільм і влаштувати кіномарафон.'],
+        ['Березень', 'Зустріти перше весняне сонце на довгій прогулянці.'],
+        ['Квітень', 'Більше прогулянок разом під теплим сонцем.'],
+        ['Травень', 'Теплі поцілунки під відкритим небом.'],
+        ['Червень', 'Світанок біля води й відчуття повної свободи.'],
+        ['Липень', 'Літня злива, морозиво та щирий сміх до сліз.'],
+        ['Серпень', 'Зберегти в пам’яті найкращий захід сонця цього літа.'],
+        ['Вересень', 'Оновити плейлист і повернутися до навчання.'],
+        ['Жовтень', 'Золоте листя, кава з собою і теплі светри.'],
+        ['Листопад', 'Затишний плед, книга та підготовка до зими.'],
+        ['Грудень', 'Підбити підсумки року і знову відкрити цю листівку.']
+      ];
+
+      const capsuleGrid = document.getElementById('capsuleGrid');
+      const capsuleDetail = document.getElementById('capsuleDetail');
+      const capsuleMonthTitle = document.getElementById('capsuleMonthTitle');
+      const capsuleWishText = document.getElementById('capsuleWishText');
+
+      if (capsuleGrid) {
+        months.forEach(([name, wish]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'capsule-card rounded-2xl bg-white/5 border border-amber-200/20 p-4 text-left cursor-pointer';
+          btn.innerHTML = `<div class="text-xs text-amber-300/80 mb-1">✉ Конверт</div><div class="font-serif-festive text-xl font-semibold text-amber-50">${name}</div>`;
+          btn.addEventListener('click', () => {
+            if (capsuleMonthTitle) capsuleMonthTitle.textContent = name;
+            if (capsuleWishText) capsuleWishText.textContent = wish;
+            capsuleDetail?.classList.remove('hidden');
+          });
+          capsuleGrid.appendChild(btn);
+        });
+      }
+
+      document.getElementById('closeCapsuleBtn')?.addEventListener('click', () => {
+        capsuleDetail?.classList.add('hidden');
+      });
+
+      // ---------- Shared Winter Checklist (localStorage) ----------
+      const checklistData = [
+        'Переглянути «Зелену книгу» або інше тепле кіно',
+        'Поцілувати мене безліч раз',
+        'Сходити на зимову прогулянку',
+        'Випити разом кави',
+        'Зробити більше спільних фото в новому році',
+        'Відсвяткувати новий рік після того, як відсвяткуєш з батьками'
+      ];
+      const STORAGE_KEY = 'ny_card_checklist_v1';
+      const checklistItems = document.getElementById('checklistItems');
+      const checklistProgress = document.getElementById('checklistProgress');
+
+      function loadChecklistState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveChecklistState(arr) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function renderChecklist() {
+        if (!checklistItems) return;
+        const checked = new Set(loadChecklistState());
+        checklistItems.innerHTML = '';
+
+        checklistData.forEach((label, idx) => {
+          const li = document.createElement('li');
+          const row = document.createElement('label');
+          row.className = 'flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer hover:bg-white/10 transition';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked.has(idx);
+          cb.className = 'w-4 h-4 accent-amber-400 rounded cursor-pointer';
+
+          const span = document.createElement('span');
+          span.textContent = label;
+          span.className = cb.checked ? 'text-sm line-through text-slate-400' : 'text-sm text-slate-100';
+
+          cb.addEventListener('change', () => {
+            if (cb.checked) checked.add(idx);
+            else checked.delete(idx);
+            saveChecklistState(Array.from(checked));
+            renderChecklist();
+          });
+
+          row.appendChild(cb);
+          row.appendChild(span);
+          li.appendChild(row);
+          checklistItems.appendChild(li);
+        });
+
+        if (checklistProgress) {
+          checklistProgress.textContent = `${checked.size} / ${checklistData.length}`;
+        }
+      }
+      renderChecklist();
+
+      // ---------- Secret Midnight Letter ----------
+      document.getElementById('secretLetterBtn')?.addEventListener('click', () => {
+        const panel = document.getElementById('secretLetterPanel');
+        panel?.classList.toggle('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
